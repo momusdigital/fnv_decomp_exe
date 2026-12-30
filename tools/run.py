@@ -7,6 +7,7 @@ import time
 from config import LOCAL
 from standalone_common import dump
 from run_guards import ReadOnlyInstallGuard, SaveGuard, documents_folder, resolve_save_dir
+from quiet_exit import quiet_exit_note
 
 
 def guarded_launch(saves, backup, install_files, start, guard=SaveGuard):
@@ -46,6 +47,7 @@ def run(game_dir, timeout=120, on_start=None):
     backup=LOCAL/'runs'/stamp
     backup.mkdir(parents=True)
     old_path=os.environ.get('PATH','')
+    started=time.monotonic()
     def start():
         os.environ['PATH']=str(game_dir)+os.pathsep+old_path
         from debugger import smoke
@@ -64,6 +66,11 @@ def run(game_dir, timeout=120, on_start=None):
         mapping=error.get('mapping') or {}
         print('%s %s at %s: %s+0x%x' % ('first chance' if error['first_chance'] else 'UNHANDLED',
               error['code'],error['address'],mapping.get('symbol','outside mapped image'),mapping.get('offset',0)))
+    process_seconds=result.get('process_seconds')
+    if process_seconds is None:
+        process_seconds=time.monotonic()-started
+    note=quiet_exit_note(result,process_seconds)
+    if note:print(note)
     print('Run report: '+str(backup))
     if changed:raise RuntimeError('installation changed during run: '+str(changed))
     if not result.get('launched') or any(not e['first_chance'] for e in result.get('exceptions',[])):

@@ -83,6 +83,7 @@ def smoke(out=OUT,timeout=120,game_dir=None,on_start=None):
     if not created:
         result=dict(launched=False,winerror=C.get_last_error(),cwd=str(game_dir))
         dump(out/'smoke_report.json',result);return result
+    process_started=time.monotonic()
     deadline=time.monotonic()+timeout;exceptions=[];exitcode=None;timed=False;stopped_ram=False
     loader_breaks=set();windows=[];next_window_scan=0
     try:
@@ -141,6 +142,7 @@ def smoke(out=OUT,timeout=120,game_dir=None,on_start=None):
         k.WaitForSingleObject(pi.process,5000)
         k.CloseHandle(pi.thread);k.CloseHandle(pi.process)
     result=dict(launched=True,cwd=str(game_dir),timeout_seconds=timeout,timed_out=timed,
-                stopped_for_RAM=stopped_ram,exit_code_hex=hx(exitcode) if exitcode is not None else None,
+                stopped_for_RAM=stopped_ram,process_seconds=round(time.monotonic()-process_started,3),
+                exit_code_hex=hx(exitcode) if exitcode is not None else None,
                 windows=windows,exceptions=exceptions,first_error=exceptions[0] if exceptions else None)
     dump(out/'smoke_report.json',result);return result

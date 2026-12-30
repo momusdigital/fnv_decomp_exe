@@ -125,6 +125,21 @@ That is the exception code, the address, and the function plus offset where it h
 `FalloutNV.map`. Lines starting with `first chance` are usually normal (the game handles them itself); the
 `UNHANDLED` line is the crash.
 
+### If the game exits immediately with code 0
+
+On a laptop with two GPUs (for example an integrated Intel GPU and a dedicated NVIDIA or AMD GPU), the game can show a black window or nothing at all and exit with code 0 within a few seconds. The game's first-run launcher picks the integrated GPU, which cannot start the game. The stock exe behaves the same, so this is not a defect of the custom build.
+
+The executable the launcher starts is the custom `FalloutNV_src.exe` (by default `.local/custom-exe/FalloutNV_src.exe`), not the original `FalloutNV.exe`. Configure the custom executable.
+
+Tell Windows to use the dedicated GPU for `FalloutNV_src.exe`:
+
+- Windows 11: **Settings > System > Display > Graphics > add the full path to `FalloutNV_src.exe` > Options > High performance**.
+- Windows 10: **Settings > System > Display > Graphics settings > Add a custom app > browse to the full path to `FalloutNV_src.exe` > Options > High performance**.
+- Or use the registry. Under `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`, the value name is the full path to `FalloutNV_src.exe` (including `.exe`), and its string data is `GpuPreference=2;` (2 = high performance, 1 = power saving, 0 = autoswitch). For example, `E:\Fallout New Vegas Decompiled\FalloutNV_src.exe` has the value `GpuPreference=2;`. Back up the key first.
+- Make sure `Documents\My Games\FalloutNV\FalloutPrefs.ini` has a valid `sD3DDevice` for the selected GPU. If the preferences are missing, starting the original game launcher once can initialize them.
+
+The launcher prints a note like the one above when it sees a clean exit with no window and no exception and the game process itself ran for less than 60 seconds; it cannot know why the game exited, so check the original exe too. If the original exe exits the same way, the gate is the game's first-run behavior, not the build. If you also run the original `FalloutNV.exe` directly, configure that executable separately.
+
 To check that the build tools themselves work, without the game or the compilers:
 
 ```powershell
